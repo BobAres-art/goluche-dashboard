@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Goluche — Dashboard</title>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#F6F1E7',
+            ivory: '#FAF7F0',
+            hairline: '#C5B9A5',
+            sage: '#6E7F5E',
+            'sage-dark': '#556447',
+            ochre: '#C8963E',
+            rose: '#C98A8B',
+            ink: '#2E3124',
+            earth: '#5C5849',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-parchment: #F6F1E7;
+      --bg-ivory: #FAF7F0;
+      --border-hairline: #C5B9A5;
+      --accent-sage: #6E7F5E;
+      --accent-ochre: #C8963E;
+      --accent-rose: #C98A8B;
+      --text-ink: #2E3124;
+      --text-earth: #5C5849;
+    }
+
+    body {
+      background-color: var(--bg-parchment);
+      color: var(--text-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      position: relative;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Paper-Grain Texture Overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.038;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Vintage Notched & Hairline Editorial Card */
+    .editorial-card {
+      background-color: var(--bg-ivory);
+      border: 1px solid var(--border-hairline);
+      position: relative;
+      border-radius: 10px;
+      box-shadow: 0 2px 14px rgba(46, 49, 36, 0.03);
+    }
+
+    /* Subtle inner double-hairline frame */
+    .editorial-frame {
+      position: relative;
+      background-color: var(--bg-ivory);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+    }
+    .editorial-frame::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(197, 185, 165, 0.45);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F6F1E7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C5B9A5;
+      border-radius: 9999px;
+    }
+
+    /* Print Styles for Clean Stationery PDF Export */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body::before,
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
+        border: 1px solid #C5B9A5 !important;
+        background: #FAF7F0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sage/20 selection:text-ink">
+
+  <!-- Decorative Corner Botanical Vines (Top Left & Bottom Right) -->
+  <div class="pointer-events-none fixed top-0 left-0 w-44 h-44 opacity-25 no-print z-0">
+    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-10 160 C 30 130, 50 70, 120 35 C 145 22, 175 18, 195 5" stroke="#6E7F5E" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M35 118 C 22 98, 28 78, 46 76 C 52 94, 46 110, 35 118 Z" fill="#6E7F5E" fill-opacity="0.35" stroke="#6E7F5E" stroke-width="1"/>
+      <path d="M68 84 C 86 88, 96 105, 86 118 C 72 112, 65 98, 68 84 Z" fill="#6E7F5E" fill-opacity="0.25" stroke="#6E7F5E" stroke-width="1"/>
+      <path d="M105 46 C 95 28, 108 12, 124 16 C 126 32, 118 42, 105 46 Z" fill="#C98A8B" fill-opacity="0.35" stroke="#C98A8B" stroke-width="1"/>
+      <!-- Small Wild Rose -->
+      <circle cx="145" cy="24" r="9" fill="#C98A8B" fill-opacity="0.25" stroke="#C98A8B" stroke-width="1"/>
+      <circle cx="145" cy="24" r="4" fill="#C8963E" fill-opacity="0.5"/>
+    </svg>
+  </div>
+
+  <div class="pointer-events-none fixed bottom-0 right-0 w-48 h-48 opacity-25 no-print z-0 rotate-180">
+    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-10 160 C 30 130, 50 70, 120 35 C 145 22, 175 18, 195 5" stroke="#6E7F5E" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M35 118 C 22 98, 28 78, 46 76 C 52 94, 46 110, 35 118 Z" fill="#6E7F5E" fill-opacity="0.35" stroke="#6E7F5E" stroke-width="1"/>
+      <path d="M78 72 C 95 76, 105 93, 95 106 C 81 100, 74 86, 78 72 Z" fill="#C8963E" fill-opacity="0.25" stroke="#C8963E" stroke-width="1"/>
+      <circle cx="132" cy="30" r="8" fill="#C98A8B" fill-opacity="0.3" stroke="#C98A8B" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- HEADER: Goluche Editorial Wordmark + Butterfly Motif + Navigation + Reset -->
+    <header class="no-print flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-hairline">
+      <div class="flex items-center gap-4">
+        <!-- Wordmark & Botanical Olive Sprig (Clickable to return to Home/Overview) -->
+        <button type="button" onclick="switchTab('home')" class="text-left group focus:outline-none">
+          <div class="flex items-center gap-2.5">
+            <h1 class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-ink leading-none group-hover:text-sage-dark transition">
+              Goluche
+            </h1>
+            <!-- Delicate Butterfly SVG -->
+            <svg class="w-6 h-6 text-rose -mt-2" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 15C13 9 5 6 4 12C3 17 11 18 16 16Z" fill="#C98A8B" fill-opacity="0.3" stroke="#C98A8B" stroke-width="1.2"/>
+              <path d="M16 15C19 9 27 6 28 12C29 17 21 18 16 16Z" fill="#C98A8B" fill-opacity="0.3" stroke="#C98A8B" stroke-width="1.2"/>
+              <path d="M16 16C12 17 7 21 9 25C11 28 15 22 16 17Z" fill="#C8963E" fill-opacity="0.25" stroke="#C98A8B" stroke-width="1.1"/>
+              <path d="M16 16C20 17 25 21 23 25C21 28 17 22 16 17Z" fill="#C8963E" fill-opacity="0.25" stroke="#C98A8B" stroke-width="1.1"/>
+              <path d="M16 11V22" stroke="#2E3124" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <!-- Olive Branch Hairline Divider -->
+          <div class="flex items-center gap-2 mt-1.5">
+            <span class="h-[1px] w-10 bg-hairline"></span>
+            <svg class="w-16 h-3.5" viewBox="0 0 80 16" fill="none">
+              <path d="M2 8C26 8 54 8 78 8" stroke="#6E7F5E" stroke-width="1"/>
+              <ellipse cx="22" cy="5" rx="4.5" ry="2.2" transform="rotate(-20 22 5)" fill="#6E7F5E"/>
+              <ellipse cx="40" cy="11" rx="4.5" ry="2.2" transform="rotate(20 40 11)" fill="#6E7F5E"/>
+              <ellipse cx="58" cy="5" rx="4.5" ry="2.2" transform="rotate(-20 58 5)" fill="#6E7F5E"/>
+              <circle cx="31" cy="10.5" r="2.2" fill="#8C9B6E"/>
+              <circle cx="49" cy="5.5" r="2.2" fill="#8C9B6E"/>
+            </svg>
+            <span class="h-[1px] w-10 bg-hairline"></span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Right Controls: Tab Navigation + Subtle Reset -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-nowrap justify-center max-w-full">
+        <nav class="flex items-center bg-ivory border border-hairline rounded-full p-0.5 sm:p-1 shadow-xs" role="tablist">
+          <button onclick="switchTab('home')" id="tab-btn-home" class="tab-btn px-2 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-medium transition whitespace-nowrap">
+            Home
+          </button>
+          <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn px-2 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-medium transition whitespace-nowrap">
+            Inventory
+          </button>
+          <button onclick="switchTab('orders')" id="tab-btn-orders" class="tab-btn px-2 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-medium transition whitespace-nowrap">
+            Orders
+          </button>
+          <button onclick="switchTab('customers')" id="tab-btn-customers" class="tab-btn px-2 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-medium transition whitespace-nowrap">
+            Customers
+          </button>
+          <button onclick="switchTab('invoice')" id="tab-btn-invoice" class="tab-btn px-2 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-medium transition whitespace-nowrap">
+            Invoice
+          </button>
+        </nav>
+
+        <!-- Subtle Reset Demo Button -->
+        <button onclick="resetDemoData()" title="Reset Sample Data" class="p-1.5 sm:p-2 shrink-0 rounded-full border border-hairline bg-ivory text-earth hover:text-ink hover:border-sage transition">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 3v5h5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 0: ELEGANT BOTANICAL EDITORIAL LANDING PAGE (HOME)                -->
+    <!-- ===================================================================== -->
+    <main id="view-home" class="tab-view pt-8 sm:pt-12 pb-6 space-y-10">
+      <!-- Centered Botanical Editorial Crest -->
+      <div class="editorial-frame px-6 py-12 sm:py-16 text-center relative overflow-hidden">
+        <!-- Corner Botanical Sprigs inside Landing Frame -->
+        <svg class="w-24 h-24 absolute top-3 left-3 opacity-30 pointer-events-none" viewBox="0 0 100 100" fill="none">
+          <path d="M10 85 C 15 55, 40 30, 80 15" stroke="#6E7F5E" stroke-width="1.2" stroke-linecap="round"/>
+          <ellipse cx="26" cy="58" rx="6.5" ry="3" transform="rotate(-48 26 58)" fill="#6E7F5E" fill-opacity="0.35" stroke="#6E7F5E" stroke-width="0.9"/>
+          <ellipse cx="48" cy="36" rx="6.5" ry="3" transform="rotate(-35 48 36)" fill="#6E7F5E" fill-opacity="0.35" stroke="#6E7F5E" stroke-width="0.9"/>
+          <circle cx="72" cy="18" r="5" fill="#C98A8B" fill-opacity="0.35" stroke="#C98A8B" stroke-width="0.9"/>
+          <circle cx="72" cy="18" r="2" fill="#C8963E" fill-opacity="0.7"/>
+        </svg>
+        <svg class="w-24 h-24 absolute bottom-3 right-3 opacity-30 pointer-events-none rotate-180" viewBox="0 0 100 100" fill="none">
+          <path d="M10 85 C 15 55, 40 30, 80 15" stroke="#6E7F5E" stroke-width="1.2" stroke-linecap="round"/>
+          <ellipse cx="26" cy="58" rx="6.5" ry="3" transform="rotate(-48 26 58)" fill="#6E7F5E" fill-opacity="0.35" stroke="#6E7F5E" stroke-width="0.9"/>
+          <ellipse cx="48" cy="36" rx="6.5" ry="3" transform="rotate(-35 48 36)" fill="#6E7F5E" fill-opacity="0.35" stroke="#6E7F5E" stroke-width="0.9"/>
+          <circle cx="72" cy="18" r="5" fill="#C98A8B" fill-opacity="0.35" stroke="#C98A8B" stroke-width="0.9"/>
+          <circle cx="72" cy="18" r="2" fill="#C8963E" fill-opacity="0.7"/>
+        </svg>
+
+        <!-- Delicate Top Floral & Butterfly Centerpiece SVG -->
+        <div class="flex justify-center mb-5 opacity-85">
+          <svg class="w-44 h-14" viewBox="0 0 180 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 42 C 48 42, 70 20, 90 20 C 110 20, 132 42, 166 42" stroke="#6E7F5E" stroke-width="1.1" stroke-linecap="round"/>
+            <ellipse cx="54" cy="29" rx="7.5" ry="3.2" transform="rotate(-28 54 29)" fill="#6E7F5E" fill-opacity="0.3" stroke="#6E7F5E" stroke-width="1"/>
+            <ellipse cx="126" cy="29" rx="7.5" ry="3.2" transform="rotate(28 126 29)" fill="#6E7F5E" fill-opacity="0.3" stroke="#6E7F5E" stroke-width="1"/>
+            <ellipse cx="36" cy="39" rx="6" ry="2.8" transform="rotate(-12 36 39)" fill="#6E7F5E" fill-opacity="0.2" stroke="#6E7F5E" stroke-width="0.9"/>
+            <ellipse cx="144" cy="39" rx="6" ry="2.8" transform="rotate(12 144 39)" fill="#6E7F5E" fill-opacity="0.2" stroke="#6E7F5E" stroke-width="0.9"/>
+            <!-- Glossy Olive Accents -->
+            <circle cx="67" cy="35" r="2.6" fill="#6E7F5E" fill-opacity="0.65"/>
+            <circle cx="113" cy="35" r="2.6" fill="#6E7F5E" fill-opacity="0.65"/>
+            <!-- Wild Rose Center -->
+            <circle cx="90" cy="20" r="9" fill="#C98A8B" fill-opacity="0.28" stroke="#C98A8B" stroke-width="1.1"/>
+            <circle cx="90" cy="20" r="3.8" fill="#C8963E" fill-opacity="0.6"/>
+          </svg>
+        </div>
+
+        <h2 class="font-serif italic text-4xl sm:text-5xl font-medium text-ink tracking-tight">
+          Too Rare to Wear Basic
+        </h2>
+
+        <!-- Fine-Line Botanical Flourish Divider -->
+        <div class="flex items-center justify-center gap-3 my-5">
+          <span class="h-[1px] w-14 sm:w-20 bg-hairline"></span>
+          <svg class="w-10 h-5 text-rose" viewBox="0 0 40 20" fill="none">
+            <path d="M20 10C16 4 7 2 6 8C5 13 14 14 20 11Z" fill="#C98A8B" fill-opacity="0.28" stroke="#C98A8B" stroke-width="1"/>
+            <path d="M20 10C24 4 33 2 34 8C35 13 26 14 20 11Z" fill="#C98A8B" fill-opacity="0.28" stroke="#C98A8B" stroke-width="1"/>
+            <path d="M20 6V16" stroke="#2E3124" stroke-width="1" stroke-linecap="round"/>
+          </svg>
+          <span class="h-[1px] w-14 sm:w-20 bg-hairline"></span>
+        </div>
+
+        <!-- Minimal Quick-Navigation Links -->
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-6">
+          <button onclick="switchTab('inventory')" class="px-5 py-2 rounded-full border border-hairline bg-parchment/60 text-xs sm:text-sm font-medium text-ink hover:border-sage hover:bg-sage hover:text-ivory transition">
+            Inventory
+          </button>
+          <button onclick="switchTab('orders')" class="px-5 py-2 rounded-full border border-hairline bg-parchment/60 text-xs sm:text-sm font-medium text-ink hover:border-sage hover:bg-sage hover:text-ivory transition">
+            Orders
+          </button>
+          <button onclick="switchTab('customers')" class="px-5 py-2 rounded-full border border-hairline bg-parchment/60 text-xs sm:text-sm font-medium text-ink hover:border-sage hover:bg-sage hover:text-ivory transition">
+            Customers
+          </button>
+          <button onclick="switchTab('invoice')" class="px-5 py-2 rounded-full border border-hairline bg-parchment/60 text-xs sm:text-sm font-medium text-ink hover:border-sage hover:bg-sage hover:text-ivory transition">
+            Invoice
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Minimalist Metric Summary Cards -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Metric 1: Total Stock -->
+        <button type="button" onclick="switchTab('inventory')" class="editorial-frame p-5 sm:p-6 flex items-center justify-between text-left hover:border-sage transition group">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-earth font-medium">Total Stock</span>
+            <div class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-1.5" id="metric-stock">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-full border border-hairline/70 bg-parchment/70 flex items-center justify-center text-sage group-hover:scale-105 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.23z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Metric 2: Active Orders -->
+        <button type="button" onclick="switchTab('orders')" class="editorial-frame p-5 sm:p-6 flex items-center justify-between text-left hover:border-sage transition group">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-earth font-medium">Active Orders</span>
+            <div class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-1.5" id="metric-orders">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-full border border-hairline/70 bg-parchment/70 flex items-center justify-center text-rose group-hover:scale-105 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Metric 3: In Tailoring -->
+        <button type="button" onclick="switchTab('orders')" class="editorial-frame p-5 sm:p-6 flex items-center justify-between text-left hover:border-sage transition group">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-earth font-medium">In Tailoring</span>
+            <div class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-1.5" id="metric-tailoring">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-full border border-hairline/70 bg-parchment/70 flex items-center justify-center text-ochre group-hover:scale-105 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Metric 4: Revenue (Toman) -->
+        <button type="button" onclick="switchTab('invoice')" class="editorial-frame p-5 sm:p-6 flex items-center justify-between text-left hover:border-sage transition group">
+          <div class="min-w-0">
+            <span class="text-[11px] uppercase tracking-widest text-earth font-medium">Revenue</span>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1.5 truncate" id="metric-revenue">0</div>
+          </div>
+          <div class="w-10 h-10 shrink-0 rounded-full border border-hairline/70 bg-parchment/70 flex items-center justify-center text-sage group-hover:scale-105 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </button>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: INVENTORY & STORAGE                                            -->
+    <!-- ===================================================================== -->
+    <main id="view-inventory" class="tab-view hidden pt-6 space-y-4">
+      <!-- Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button onclick="setStockFilter('all')" id="filter-stock-all" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition">
+            All
+          </button>
+          <button onclick="setStockFilter('low')" id="filter-stock-low" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-ochre"></span>
+            Low Stock
+          </button>
+        </div>
+
+        <button onclick="openModal('modal-add-item')" class="px-4 py-2 rounded-full bg-sage text-ivory text-xs sm:text-sm font-medium hover:bg-sage-dark transition flex items-center gap-1.5 shadow-xs">
+          <span class="text-base leading-none">+</span> Add Item
+        </button>
+      </div>
+
+      <!-- Inventory Grid -->
+      <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: ORDERS & TAILOR TRACKING                                       -->
+    <!-- ===================================================================== -->
+    <main id="view-orders" class="tab-view hidden pt-6 space-y-4">
+      <!-- Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button onclick="setOrderFilter('ALL')" class="order-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border transition" data-status="ALL">All</button>
+          <button onclick="setOrderFilter('Pending')" class="order-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border transition" data-status="Pending">Pending</button>
+          <button onclick="setOrderFilter('Assigned to Tailor')" class="order-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border transition" data-status="Assigned to Tailor">Assigned</button>
+          <button onclick="setOrderFilter('In Production')" class="order-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border transition" data-status="In Production">Production</button>
+          <button onclick="setOrderFilter('Ready')" class="order-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border transition" data-status="Ready">Ready</button>
+          <button onclick="setOrderFilter('Delivered')" class="order-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border transition" data-status="Delivered">Delivered</button>
+        </div>
+
+        <button onclick="openNewOrderModal()" class="px-4 py-2 rounded-full bg-sage text-ivory text-xs sm:text-sm font-medium hover:bg-sage-dark transition flex items-center gap-1.5 shadow-xs">
+          <span class="text-base leading-none">+</span> New Order
+        </button>
+      </div>
+
+      <!-- Orders Table Card -->
+      <div class="editorial-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-hairline text-[11px] uppercase tracking-wider text-earth bg-parchment/50">
+                <th class="py-3.5 px-4 font-medium">Order</th>
+                <th class="py-3.5 px-4 font-medium">Customer</th>
+                <th class="py-3.5 px-4 font-medium">Garment</th>
+                <th class="py-3.5 px-4 font-medium">Tailor</th>
+                <th class="py-3.5 px-4 font-medium">Status</th>
+                <th class="py-3.5 px-4 font-medium text-right">Price</th>
+                <th class="py-3.5 px-4 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody" class="divide-y divide-hairline/60 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CUSTOMERS DIRECTORY                                            -->
+    <!-- ===================================================================== -->
+    <main id="view-customers" class="tab-view hidden pt-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="relative w-full sm:w-64">
+          <input id="customer-search" oninput="renderCustomers()" type="text" placeholder="Search..." class="w-full pl-9 pr-3.5 py-1.5 rounded-full bg-ivory border border-hairline text-sm text-ink placeholder-earth/60 focus:outline-none focus:border-sage" />
+          <svg class="w-4 h-4 text-earth absolute left-3 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
+
+        <button onclick="openModal('modal-add-customer')" class="px-4 py-2 rounded-full bg-sage text-ivory text-xs sm:text-sm font-medium hover:bg-sage-dark transition flex items-center gap-1.5 shadow-xs">
+          <span class="text-base leading-none">+</span> Add Customer
+        </button>
+      </div>
+
+      <div class="editorial-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-hairline text-[11px] uppercase tracking-wider text-earth bg-parchment/50">
+                <th class="py-3.5 px-4 font-medium">Name</th>
+                <th class="py-3.5 px-4 font-medium">Contact</th>
+                <th class="py-3.5 px-4 font-medium">City</th>
+                <th class="py-3.5 px-4 font-medium text-center">Size</th>
+                <th class="py-3.5 px-4 font-medium text-center">Orders</th>
+                <th class="py-3.5 px-4 font-medium text-right">Total Spent</th>
+              </tr>
+            </thead>
+            <tbody id="customers-tbody" class="divide-y divide-hairline/60 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: INVOICE / PRE-INVOICE GENERATOR (MULTI-ITEM + CLEAN PDF)       -->
+    <!-- ===================================================================== -->
+    <main id="view-invoice" class="tab-view hidden pt-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Minimal Controls (Hidden on Print) -->
+        <div class="no-print lg:col-span-5 editorial-card p-5 space-y-4">
+          <!-- Type Toggle -->
+          <div class="grid grid-cols-2 p-1 rounded-full bg-parchment border border-hairline">
+            <button type="button" onclick="setInvoiceType('INVOICE')" id="btn-type-invoice" class="py-1.5 rounded-full text-xs font-medium tracking-wider uppercase transition">
+              Invoice
+            </button>
+            <button type="button" onclick="setInvoiceType('PRE-INVOICE')" id="btn-type-preinvoice" class="py-1.5 rounded-full text-xs font-medium tracking-wider uppercase transition">
+              Pre-Invoice
+            </button>
+          </div>
+
+          <!-- Customer Name Input + Quick Select -->
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Customer Name</label>
+            <input id="inv-customer-input" list="inv-customer-list" oninput="syncInvoicePreview()" type="text" class="w-full px-3.5 py-2 rounded-lg bg-parchment/60 border border-hairline text-sm text-ink focus:outline-none focus:border-sage" />
+            <datalist id="inv-customer-list"></datalist>
+          </div>
+
+          <!-- Multi-Item Builder Section -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="block text-[11px] uppercase tracking-wider text-earth">Items</label>
+              <button type="button" onclick="addInvoiceRow()" class="px-3 py-1 rounded-full border border-sage/50 bg-sage/10 text-sage text-xs font-medium hover:bg-sage hover:text-ivory transition">
+                + Add Item
+              </button>
+            </div>
+
+            <div id="inv-rows-container" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Discount Input -->
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Discount (Toman)</label>
+            <input id="inv-discount-input" oninput="syncInvoicePreview()" type="number" min="0" step="50000" value="0" class="w-full px-3.5 py-2 rounded-lg bg-parchment/60 border border-hairline text-sm text-ink focus:outline-none focus:border-sage" />
+          </div>
+
+          <!-- Print / Save PDF Button -->
+          <button onclick="window.print()" class="w-full py-2.5 rounded-full bg-sage text-ivory text-sm font-medium hover:bg-sage-dark transition flex items-center justify-center gap-2 shadow-xs mt-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            Print / Save PDF
+          </button>
+        </div>
+
+        <!-- Right Stationery Preview (Printed Sheet) -->
+        <div id="print-area" class="lg:col-span-7 editorial-frame p-8 sm:p-12 bg-ivory relative overflow-hidden">
+          <!-- Subtle Botanical Corner Flourish -->
+          <svg class="w-24 h-24 absolute top-2 right-2 opacity-20 pointer-events-none" viewBox="0 0 100 100" fill="none">
+            <path d="M90 10 C 60 15, 35 40, 20 80" stroke="#6E7F5E" stroke-width="1.2"/>
+            <ellipse cx="62" cy="24" rx="7" ry="3.5" transform="rotate(-35 62 24)" fill="#6E7F5E"/>
+            <ellipse cx="42" cy="48" rx="7" ry="3.5" transform="rotate(-45 42 48)" fill="#6E7F5E"/>
+            <circle cx="76" cy="16" r="5" fill="#C98A8B" fill-opacity="0.5"/>
+          </svg>
+
+          <!-- Stationery Header ("GOLU" without logo placeholder) -->
+          <div class="flex items-end justify-between border-b border-hairline pb-6">
+            <div>
+              <h2 class="font-serif text-4xl sm:text-5xl font-semibold tracking-[0.14em] text-ink leading-none">GOLU</h2>
+              <div class="flex items-center gap-2 mt-2">
+                <span id="inv-doc-badge" class="text-[10px] uppercase tracking-[0.24em] text-sage font-semibold">INVOICE</span>
+              </div>
+            </div>
+
+            <div class="text-right text-xs text-earth space-y-1">
+              <div id="inv-number" class="font-medium text-ink">#GL-1042</div>
+              <div id="inv-date">2026-12-10</div>
+            </div>
+          </div>
+
+          <!-- Customer Line -->
+          <div class="py-6 border-b border-hairline/70 flex items-baseline justify-between">
+            <span class="text-[11px] uppercase tracking-widest text-earth">Customer</span>
+            <span id="preview-customer" class="font-serif text-2xl font-medium text-ink">Niloufar Kiani</span>
+          </div>
+
+          <!-- Multi-Item Lines -->
+          <div class="py-6 border-b border-hairline/70 space-y-4">
+            <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-earth">
+              <span>Item</span>
+              <span>Price</span>
+            </div>
+            <div id="preview-items-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Totals Block -->
+          <div class="pt-6 space-y-2.5 max-w-xs ml-auto">
+            <div class="flex items-center justify-between text-sm text-earth">
+              <span>Subtotal</span>
+              <span id="preview-subtotal">6,400,000 Toman</span>
+            </div>
+            <div class="flex items-center justify-between text-sm text-earth">
+              <span>Discount</span>
+              <span id="preview-discount">0 Toman</span>
+            </div>
+            <div class="flex items-baseline justify-between pt-2.5 border-t border-hairline">
+              <span class="text-xs uppercase tracking-widest text-ink font-semibold">Total</span>
+              <span id="preview-total" class="font-serif text-2xl sm:text-3xl font-semibold text-ink">6,400,000 Toman</span>
+            </div>
+          </div>
+
+          <!-- Delicate Olive Divider Footer -->
+          <div class="mt-10 pt-4 flex justify-center opacity-50">
+            <svg class="w-24 h-4" viewBox="0 0 80 16" fill="none">
+              <path d="M4 8H76" stroke="#C5B9A5" stroke-width="1"/>
+              <circle cx="40" cy="8" r="2.5" fill="#6E7F5E"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADD INVENTORY ITEM                                           -->
+  <!-- ===================================================================== -->
+  <div id="modal-add-item" class="fixed inset-0 z-40 hidden items-center justify-center bg-ink/40 backdrop-blur-[2px] p-4">
+    <div class="editorial-frame w-full max-w-md p-6 bg-ivory shadow-xl">
+      <div class="flex items-center justify-between pb-3 border-b border-hairline">
+        <h3 class="font-serif text-2xl font-semibold text-ink">New Garment</h3>
+        <button onclick="closeModal('modal-add-item')" class="text-earth hover:text-ink text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleAddItem(event)" class="mt-4 space-y-3.5">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Item Name</label>
+            <input required name="name" type="text" placeholder="Silk Chintz Kaftan" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">SKU</label>
+            <input required name="sku" type="text" placeholder="GL-105" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Fabric & Material</label>
+            <input required name="fabric" type="text" placeholder="100% Mulberry Silk" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Price (Toman)</label>
+            <input required name="price" type="number" min="0" step="50000" placeholder="5800000" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-earth mb-1.5">Stock Per Size</label>
+          <div class="grid grid-cols-4 gap-2">
+            <div class="bg-parchment/70 border border-hairline rounded-lg p-2 text-center">
+              <span class="block text-[10px] font-semibold text-earth">S</span>
+              <input name="S" type="number" min="0" value="2" class="w-full text-center bg-transparent font-medium text-ink focus:outline-none mt-0.5" />
+            </div>
+            <div class="bg-parchment/70 border border-hairline rounded-lg p-2 text-center">
+              <span class="block text-[10px] font-semibold text-earth">M</span>
+              <input name="M" type="number" min="0" value="3" class="w-full text-center bg-transparent font-medium text-ink focus:outline-none mt-0.5" />
+            </div>
+            <div class="bg-parchment/70 border border-hairline rounded-lg p-2 text-center">
+              <span class="block text-[10px] font-semibold text-earth">L</span>
+              <input name="L" type="number" min="0" value="2" class="w-full text-center bg-transparent font-medium text-ink focus:outline-none mt-0.5" />
+            </div>
+            <div class="bg-parchment/70 border border-hairline rounded-lg p-2 text-center">
+              <span class="block text-[10px] font-semibold text-earth">XL</span>
+              <input name="XL" type="number" min="0" value="1" class="w-full text-center bg-transparent font-medium text-ink focus:outline-none mt-0.5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-add-item')" class="px-4 py-2 rounded-full border border-hairline text-xs font-medium text-earth hover:text-ink">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-sage text-ivory text-xs font-medium hover:bg-sage-dark">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: NEW ORDER                                                    -->
+  <!-- ===================================================================== -->
+  <div id="modal-new-order" class="fixed inset-0 z-40 hidden items-center justify-center bg-ink/40 backdrop-blur-[2px] p-4">
+    <div class="editorial-frame w-full max-w-md p-6 bg-ivory shadow-xl">
+      <div class="flex items-center justify-between pb-3 border-b border-hairline">
+        <h3 class="font-serif text-2xl font-semibold text-ink">New Order</h3>
+        <button onclick="closeModal('modal-new-order')" class="text-earth hover:text-ink text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleNewOrder(event)" class="mt-4 space-y-3.5">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Customer</label>
+          <select required id="order-customer-select" name="customer" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage"></select>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Garment</label>
+            <select required id="order-item-select" name="itemId" onchange="syncOrderPrice()" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Size</label>
+            <select required name="size" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage">
+              <option value="S">S</option>
+              <option value="M" selected>M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Assigned Tailor</label>
+            <select required name="tailor" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage">
+              <option value="Master Bahram">Master Bahram</option>
+              <option value="Sara Nouri">Sara Nouri</option>
+              <option value="Reza Karimi">Reza Karimi</option>
+              <option value="Maryam Hosseini">Maryam Hosseini</option>
+              <option value="Shole">Shole</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Price (Toman)</label>
+            <input required id="order-price-input" name="price" type="number" min="0" step="50000" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-new-order')" class="px-4 py-2 rounded-full border border-hairline text-xs font-medium text-earth hover:text-ink">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-sage text-ivory text-xs font-medium hover:bg-sage-dark">Create Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: ADD CUSTOMER                                                 -->
+  <!-- ===================================================================== -->
+  <div id="modal-add-customer" class="fixed inset-0 z-40 hidden items-center justify-center bg-ink/40 backdrop-blur-[2px] p-4">
+    <div class="editorial-frame w-full max-w-md p-6 bg-ivory shadow-xl">
+      <div class="flex items-center justify-between pb-3 border-b border-hairline">
+        <h3 class="font-serif text-2xl font-semibold text-ink">New Customer</h3>
+        <button onclick="closeModal('modal-add-customer')" class="text-earth hover:text-ink text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleAddCustomer(event)" class="mt-4 space-y-3.5">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Full Name</label>
+          <input required name="name" type="text" placeholder="Tara Rahimi" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Phone / Telegram</label>
+            <input required name="contact" type="text" placeholder="@tararahimi" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">City</label>
+            <input required name="city" type="text" placeholder="Tehran" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-earth mb-1">Saved Size</label>
+          <select name="size" class="w-full px-3 py-2 rounded-lg bg-parchment/70 border border-hairline text-sm focus:outline-none focus:border-sage">
+            <option value="S">S</option>
+            <option value="M" selected>M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+          </select>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-add-customer')" class="px-4 py-2 rounded-full border border-hairline text-xs font-medium text-earth hover:text-ink">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-sage text-ivory text-xs font-medium hover:bg-sage-dark">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: TELEGRAM DISPATCH POPUP (2 CHECKBOXES -> SUCCESS MESSAGE)    -->
+  <!-- ===================================================================== -->
+  <div id="modal-telegram" class="fixed inset-0 z-40 hidden items-center justify-center bg-ink/40 backdrop-blur-[2px] p-4">
+    <div class="editorial-frame w-full max-w-sm p-6 bg-ivory shadow-xl">
+      <!-- State A: Selection Form -->
+      <div id="tg-form-state">
+        <div class="flex items-center justify-between pb-3 border-b border-hairline">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            <h3 class="font-serif text-2xl font-semibold text-ink">Telegram</h3>
+          </div>
+          <button onclick="closeModal('modal-telegram')" class="text-earth hover:text-ink text-xl leading-none">&times;</button>
+        </div>
+
+        <!-- Compact Order Tag -->
+        <div id="tg-order-badge" class="mt-4 p-3 rounded-lg bg-parchment border border-hairline/80 text-xs space-y-1"></div>
+
+        <!-- Two Recipient Checkboxes -->
+        <div class="mt-4 space-y-2.5">
+          <label class="flex items-center gap-3 p-2.5 rounded-lg border border-hairline bg-parchment/40 cursor-pointer hover:border-sage transition">
+            <input id="tg-check-1" type="checkbox" checked class="w-4 h-4 accent-[#6E7F5E] rounded" />
+            <div class="text-sm">
+              <span class="text-[10px] uppercase tracking-wider text-earth block">Tailor</span>
+              <span id="tg-name-1" class="font-medium text-ink">Master Bahram</span>
+            </div>
+          </label>
+
+          <label class="flex items-center gap-3 p-2.5 rounded-lg border border-hairline bg-parchment/40 cursor-pointer hover:border-sage transition">
+            <input id="tg-check-2" type="checkbox" checked class="w-4 h-4 accent-[#6E7F5E] rounded" />
+            <div class="text-sm">
+              <span class="text-[10px] uppercase tracking-wider text-earth block">Customer</span>
+              <span id="tg-name-2" class="font-medium text-ink">Niloufar Kiani</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="mt-5 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-telegram')" class="px-4 py-2 rounded-full border border-hairline text-xs font-medium text-earth hover:text-ink">Cancel</button>
+          <button type="button" onclick="sendTelegramMessage()" class="px-5 py-2 rounded-full bg-sage text-ivory text-xs font-medium hover:bg-sage-dark flex items-center gap-1.5">
+            <span>Send</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- State B: Confirmation Message -->
+      <div id="tg-success-state" class="hidden py-6 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-sage/15 border border-sage flex items-center justify-center text-sage">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p class="font-serif text-xl font-semibold text-ink">The message was sent succesfully</p>
+        <div class="pt-2">
+          <button type="button" onclick="closeModal('modal-telegram')" class="px-5 py-1.5 rounded-full border border-hairline text-xs font-medium text-ink hover:border-sage">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: SHABNAM BIRTHDAY EASTER EGG POPUP                            -->
+  <!-- ===================================================================== -->
+  <div id="modal-birthday" onclick="if(event.target === this) closeModal('modal-birthday')" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 backdrop-blur-[2px] p-4">
+    <div class="editorial-frame w-full max-w-sm p-8 bg-ivory shadow-xl text-center relative overflow-hidden">
+      <!-- Corner Botanical Flourishes -->
+      <svg class="w-20 h-20 absolute top-2 left-2 opacity-35 pointer-events-none" viewBox="0 0 100 100" fill="none">
+        <path d="M10 85 C 15 55, 40 30, 80 15" stroke="#6E7F5E" stroke-width="1.2" stroke-linecap="round"/>
+        <ellipse cx="28" cy="56" rx="6" ry="2.8" transform="rotate(-48 28 56)" fill="#6E7F5E" fill-opacity="0.35" stroke="#6E7F5E" stroke-width="0.9"/>
+        <circle cx="72" cy="18" r="5" fill="#C98A8B" fill-opacity="0.35" stroke="#C98A8B" stroke-width="0.9"/>
+        <circle cx="72" cy="18" r="2" fill="#C8963E" fill-opacity="0.75"/>
+      </svg>
+      <svg class="w-20 h-20 absolute bottom-2 right-2 opacity-35 pointer-events-none rotate-180" viewBox="0 0 100 100" fill="none">
+        <path d="M10 85 C 15 55, 40 30, 80 15" stroke="#6E7F5E" stroke-width="1.2" stroke-linecap="round"/>
+        <ellipse cx="28" cy="56" rx="6" ry="2.8" transform="rotate(-48 28 56)" fill="#6E7F5E" fill-opacity="0.35" stroke="#6E7F5E" stroke-width="0.9"/>
+        <circle cx="72" cy="18" r="5" fill="#C98A8B" fill-opacity="0.35" stroke="#C98A8B" stroke-width="0.9"/>
+        <circle cx="72" cy="18" r="2" fill="#C8963E" fill-opacity="0.75"/>
+      </svg>
+
+      <!-- Center Wild Rose & Butterfly Crest -->
+      <div class="flex justify-center mb-3">
+        <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="34" r="16" fill="#C98A8B" fill-opacity="0.18" stroke="#C98A8B" stroke-width="1.1"/>
+          <circle cx="32" cy="34" r="9" fill="#C98A8B" fill-opacity="0.28" stroke="#C98A8B" stroke-width="1"/>
+          <circle cx="32" cy="34" r="3.5" fill="#C8963E" fill-opacity="0.8"/>
+          <path d="M14 44 C 20 49, 44 49, 50 44" stroke="#6E7F5E" stroke-width="1.1" stroke-linecap="round"/>
+          <ellipse cx="21" cy="46" rx="4.5" ry="2" transform="rotate(-18 21 46)" fill="#6E7F5E"/>
+          <ellipse cx="43" cy="46" rx="4.5" ry="2" transform="rotate(18 43 46)" fill="#6E7F5E"/>
+          <!-- Tiny Butterfly Above -->
+          <path d="M32 13C29 8 22 6 21 11C20 15 27 16 32 14Z" fill="#C8963E" fill-opacity="0.3" stroke="#C8963E" stroke-width="1"/>
+          <path d="M32 13C35 8 42 6 43 11C44 15 37 16 32 14Z" fill="#C8963E" fill-opacity="0.3" stroke="#C8963E" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <h3 class="font-serif italic text-3xl sm:text-4xl font-semibold text-ink leading-snug">
+        Happy Birthday, Shabnam!
+      </h3>
+
+      <div class="flex items-center justify-center gap-2.5 my-4">
+        <span class="h-[1px] w-10 bg-hairline"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-rose"></span>
+        <span class="h-[1px] w-10 bg-hairline"></span>
+      </div>
+
+      <button type="button" onclick="closeModal('modal-birthday')" class="px-6 py-1.5 rounded-full bg-sage text-ivory text-xs font-medium hover:bg-sage-dark transition">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & SAMPLE STATE                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'goluche_atelier_v2';
+
+    const DEFAULT_DATA = {
+      inventory: [
+        {
+          id: 'item-1',
+          sku: 'GL-101',
+          name: 'Hand-Block Silk Chintz Kaftan',
+          fabric: '100% Mulberry Silk',
+          price: 6400000,
+          sizes: { S: 2, M: 3, L: 2, XL: 1 }
+        },
+        {
+          id: 'item-2',
+          sku: 'GL-102',
+          name: 'Botanical Embroidered Linen Vest',
+          fabric: 'Handwoven Yazd Linen',
+          price: 3850000,
+          sizes: { S: 1, M: 2, L: 0, XL: 1 }
+        },
+        {
+          id: 'item-3',
+          sku: 'GL-103',
+          name: 'Wild Rose Pleated Midi Skirt',
+          fabric: 'Block-Printed Cotton Voile',
+          price: 4200000,
+          sizes: { S: 3, M: 4, L: 2, XL: 2 }
+        },
+        {
+          id: 'item-4',
+          sku: 'GL-104',
+          name: 'Olive Velvet Evening Coat',
+          fabric: 'Raw Silk Velvet',
+          price: 8900000,
+          sizes: { S: 1, M: 1, L: 1, XL: 0 }
+        }
+      ],
+      orders: [
+        {
+          id: 'ORD-201',
+          customer: 'Niloufar Kiani',
+          itemId: 'item-1',
+          itemName: 'Hand-Block Silk Chintz Kaftan',
+          fabric: '100% Mulberry Silk',
+          size: 'M',
+          tailor: 'Master Bahram',
+          status: 'In Production',
+          price: 6400000,
+          date: '2026-12-08'
+        },
+        {
+          id: 'ORD-202',
+          customer: 'Sogand Tehrani',
+          itemId: 'item-4',
+          itemName: 'Olive Velvet Evening Coat',
+          fabric: 'Raw Silk Velvet',
+          size: 'S',
+          tailor: 'Sara Nouri',
+          status: 'Assigned to Tailor',
+          price: 8900000,
+          date: '2026-12-09'
+        },
+        {
+          id: 'ORD-203',
+          customer: 'Parmida Alavi',
+          itemId: 'item-3',
+          itemName: 'Wild Rose Pleated Midi Skirt',
+          fabric: 'Block-Printed Cotton Voile',
+          size: 'L',
+          tailor: 'Reza Karimi',
+          status: 'Ready',
+          price: 4200000,
+          date: '2026-12-09'
+        },
+        {
+          id: 'ORD-204',
+          customer: 'Shabnam Hosseini',
+          itemId: 'item-2',
+          itemName: 'Botanical Embroidered Linen Vest',
+          fabric: 'Handwoven Yazd Linen',
+          size: 'M',
+          tailor: 'Shole',
+          status: 'Delivered',
+          price: 3850000,
+          date: '2026-12-05'
+        }
+      ],
+      customers: [
+        { id: 'c-1', name: 'Niloufar Kiani', contact: '@nilou_kiani', city: 'Tehran', size: 'M', orders: 3, spent: 16800000 },
+        { id: 'c-2', name: 'Sogand Tehrani', contact: '@sogand_th', city: 'Shiraz', size: 'S', orders: 2, spent: 13100000 },
+        { id: 'c-3', name: 'Parmida Alavi', contact: '@parmida.alavi', city: 'Isfahan', size: 'L', orders: 4, spent: 19450000 },
+        { id: 'c-4', name: 'Shabnam Hosseini', contact: '0912 348 9910', city: 'Tehran', size: 'M', orders: 1, spent: 3850000 }
+      ]
+    };
+
+    let state = loadState();
+    let currentTab = 'home';
+    let stockFilter = 'all';
+    let orderFilter = 'ALL';
+    let invoiceType = 'INVOICE';
+    let invoiceItems = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      renderAll();
+    }
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveState();
+    }
+
+    function formatToman(num) {
+      return Number(num || 0).toLocaleString('en-US') + ' Toman';
+    }
+
+    /* ---------------- TAB NAVIGATION ---------------- */
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-sage', 'text-ivory');
+        btn.classList.add('text-earth', 'hover:text-ink');
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-sage', 'text-ivory');
+        activeBtn.classList.remove('text-earth', 'hover:text-ink');
+      }
+
+      if (tab === 'invoice') {
+        populateInvoiceSelectors();
+        renderInvoiceRows();
+        syncInvoicePreview();
+      }
+    }
+
+    /* ---------------- METRICS ---------------- */
+    function renderMetrics() {
+      const totalStock = state.inventory.reduce((sum, item) => {
+        return sum + Object.values(item.sizes).reduce((a, b) => a + Number(b), 0);
+      }, 0);
+
+      const activeOrders = state.orders.filter(o => o.status !== 'Delivered').length;
+      const inTailoring = state.orders.filter(o => o.status === 'Assigned to Tailor' || o.status === 'In Production').length;
+      const revenue = state.orders.reduce((sum, o) => sum + Number(o.price), 0);
+
+      document.getElementById('metric-stock').textContent = totalStock;
+      document.getElementById('metric-orders').textContent = activeOrders;
+      document.getElementById('metric-tailoring').textContent = inTailoring;
+      document.getElementById('metric-revenue').textContent = Number(revenue).toLocaleString('en-US') + ' T';
+    }
+
+    /* ---------------- INVENTORY ---------------- */
+    function setStockFilter(filter) {
+      stockFilter = filter;
+      renderInventory();
+    }
+
+    function adjustStock(itemId, size, delta) {
+      const item = state.inventory.find(i => i.id === itemId);
+      if (!item) return;
+      item.sizes[size] = Math.max(0, Number(item.sizes[size]) + delta);
+      saveState();
+    }
+
+    function renderInventory() {
+      const allBtn = document.getElementById('filter-stock-all');
+      const lowBtn = document.getElementById('filter-stock-low');
+
+      allBtn.className = `px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+        stockFilter === 'all' ? 'bg-ink text-ivory border-ink' : 'bg-ivory text-earth border-hairline hover:border-sage'
+      }`;
+      lowBtn.className = `px-3.5 py-1.5 rounded-full text-xs font-medium border transition flex items-center gap-1.5 ${
+        stockFilter === 'low' ? 'bg-ochre text-ivory border-ochre' : 'bg-ivory text-earth border-hairline hover:border-ochre'
+      }`;
+
+      const grid = document.getElementById('inventory-grid');
+      const items = state.inventory.filter(item => {
+        const total = Object.values(item.sizes).reduce((a, b) => a + Number(b), 0);
+        if (stockFilter === 'low') return total <= 4 || Object.values(item.sizes).some(v => v === 0);
+        return true;
+      });
+
+      grid.innerHTML = items.map(item => {
+        const total = Object.values(item.sizes).reduce((a, b) => a + Number(b), 0);
+        const isLow = total <= 4;
+
+        return `
+          <div class="editorial-card p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-mono tracking-wider text-earth uppercase">${item.sku}</span>
+                  ${isLow ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-ochre/15 text-ochre border border-ochre/30">Low Stock</span>` : ''}
+                </div>
+                <h3 class="font-serif text-2xl font-semibold text-ink mt-0.5">${item.name}</h3>
+                <div class="inline-flex items-center gap-1.5 mt-1 text-xs text-sage font-medium">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M12 2C7 7 5 11 5 15a7 7 0 0014 0c0-4-2-8-7-13z" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>${item.fabric}</span>
+                </div>
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="font-serif text-xl font-semibold text-ink">${formatToman(item.price)}</div>
+                <div class="text-[11px] text-earth mt-0.5">${total} pcs</div>
+              </div>
+            </div>
+
+            <!-- Per-Size Stock Controls -->
+            <div class="grid grid-cols-4 gap-2 pt-3 border-t border-hairline/60">
+              ${['S', 'M', 'L', 'XL'].map(sz => {
+                const qty = item.sizes[sz];
+                const zeroHighlight = qty === 0 ? 'border-ochre/50 bg-ochre/5' : 'border-hairline/70 bg-parchment/50';
+                return `
+                  <div class="rounded-lg border ${zeroHighlight} p-2 flex flex-col items-center">
+                    <span class="text-[10px] font-semibold tracking-wider text-earth">${sz}</span>
+                    <div class="flex items-center gap-2 mt-1">
+                      <button onclick="adjustStock('${item.id}', '${sz}', -1)" class="w-5 h-5 rounded-full border border-hairline bg-ivory text-earth hover:text-ink hover:border-sage flex items-center justify-center text-xs leading-none">-</button>
+                      <span class="font-medium text-sm text-ink min-w-[14px] text-center">${qty}</span>
+                      <button onclick="adjustStock('${item.id}', '${sz}', 1)" class="w-5 h-5 rounded-full border border-hairline bg-ivory text-earth hover:text-ink hover:border-sage flex items-center justify-center text-xs leading-none">+</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAddItem(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.inventory.unshift({
+        id: 'item-' + Date.now(),
+        sku: fd.get('sku').trim(),
+        name: fd.get('name').trim(),
+        fabric: fd.get('fabric').trim(),
+        price: Number(fd.get('price')),
+        sizes: {
+          S: Number(fd.get('S')),
+          M: Number(fd.get('M')),
+          L: Number(fd.get('L')),
+          XL: Number(fd.get('XL'))
+        }
+      });
+      e.target.reset();
+      closeModal('modal-add-item');
+      saveState();
+    }
+
+    /* ---------------- ORDERS & TAILOR TRACKING ---------------- */
+    const STATUS_STYLES = {
+      'Pending': 'bg-parchment text-earth border-hairline',
+      'Assigned to Tailor': 'bg-ochre/15 text-ochre border-ochre/40',
+      'In Production': 'bg-rose/15 text-rose border-rose/40',
+      'Ready': 'bg-sage/15 text-sage border-sage/40',
+      'Delivered': 'bg-ink/10 text-ink border-ink/25'
+    };
+
+    function setOrderFilter(status) {
+      orderFilter = status;
+      renderOrders();
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = newStatus;
+      saveState();
+    }
+
+    function renderOrders() {
+      document.querySelectorAll('.order-filter-btn').forEach(btn => {
+        const st = btn.dataset.status;
+        if (st === orderFilter) {
+          btn.className = 'order-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border transition bg-ink text-ivory border-ink';
+        } else {
+          btn.className = 'order-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border transition bg-ivory text-earth border-hairline hover:border-sage';
+        }
+      });
+
+      const tbody = document.getElementById('orders-tbody');
+      const filtered = orderFilter === 'ALL'
+        ? state.orders
+        : state.orders.filter(o => o.status === orderFilter);
+
+      tbody.innerHTML = filtered.map(order => {
+        const badgeStyle = STATUS_STYLES[order.status] || STATUS_STYLES['Pending'];
+        const isShabnam = order.customer.trim().toLowerCase() === 'shabnam hosseini';
+        const rowAttr = isShabnam
+          ? `onclick="if(!event.target.closest('select, button')) openModal('modal-birthday')" class="hover:bg-parchment/40 transition cursor-pointer"`
+          : `class="hover:bg-parchment/40 transition"`;
+        return `
+          <tr ${rowAttr}>
+            <td class="py-3.5 px-4 font-mono text-xs font-medium text-ink">${order.id}</td>
+            <td class="py-3.5 px-4 font-medium text-ink">${order.customer}</td>
+            <td class="py-3.5 px-4">
+              <div class="text-ink font-medium">${order.itemName}</div>
+              <div class="text-[11px] text-earth">Size ${order.size} · ${order.fabric}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1.5 text-xs text-ink">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+                ${order.tailor}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <select onchange="updateOrderStatus('${order.id}', this.value)" class="px-2.5 py-1 rounded-full text-xs font-medium border ${badgeStyle} focus:outline-none cursor-pointer">
+                ${Object.keys(STATUS_STYLES).map(s => `<option value="${s}" ${s === order.status ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3.5 px-4 text-right font-medium text-ink whitespace-nowrap">${formatToman(order.price)}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <!-- Load into Invoice Generator -->
+                <button onclick="sendOrderToInvoice('${order.id}')" title="Create Invoice" class="p-2 rounded-full border border-hairline bg-ivory text-earth hover:text-ink hover:border-sage transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                  </svg>
+                </button>
+                <!-- Telegram Dispatch Button -->
+                <button onclick="openTelegramModal('${order.id}')" title="Send on Telegram" class="p-2 rounded-full border border-sage/40 bg-sage/10 text-sage hover:bg-sage hover:text-ivory transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openNewOrderModal() {
+      const custSel = document.getElementById('order-customer-select');
+      custSel.innerHTML = state.customers.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+
+      const itemSel = document.getElementById('order-item-select');
+      itemSel.innerHTML = state.inventory.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+
+      syncOrderPrice();
+      openModal('modal-new-order');
+    }
+
+    function syncOrderPrice() {
+      const itemId = document.getElementById('order-item-select').value;
+      const item = state.inventory.find(i => i.id === itemId);
+      if (item) {
+        document.getElementById('order-price-input').value = item.price;
+      }
+    }
+
+    function handleNewOrder(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const itemId = fd.get('itemId');
+      const size = fd.get('size');
+      const customerName = fd.get('customer');
+      const price = Number(fd.get('price'));
+      const item = state.inventory.find(i => i.id === itemId);
+
+      if (item && item.sizes[size] > 0) {
+        item.sizes[size] -= 1;
+      }
+
+      const cust = state.customers.find(c => c.name === customerName);
+      if (cust) {
+        cust.orders += 1;
+        cust.spent += price;
+      }
+
+      state.orders.unshift({
+        id: 'ORD-' + Math.floor(205 + Math.random() * 790),
+        customer: customerName,
+        itemId: itemId,
+        itemName: item ? item.name : 'Custom Garment',
+        fabric: item ? item.fabric : 'Silk',
+        size: size,
+        tailor: fd.get('tailor'),
+        status: 'Pending',
+        price: price,
+        date: new Date().toISOString().slice(0, 10)
+      });
+
+      closeModal('modal-new-order');
+      saveState();
+    }
+
+    /* ---------------- TELEGRAM POPUP (2 CHECKBOXES -> SUCCESS) ---------------- */
+    function openTelegramModal(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      document.getElementById('tg-form-state').classList.remove('hidden');
+      document.getElementById('tg-success-state').classList.add('hidden');
+
+      document.getElementById('tg-order-badge').innerHTML = `
+        <div class="flex justify-between font-medium text-ink">
+          <span>${order.id} · ${order.itemName}</span>
+          <span>Size ${order.size}</span>
+        </div>
+        <div class="text-earth">${formatToman(order.price)}</div>
+      `;
+
+      document.getElementById('tg-name-1').textContent = order.tailor;
+      document.getElementById('tg-name-2').textContent = order.customer;
+      document.getElementById('tg-check-1').checked = true;
+      document.getElementById('tg-check-2').checked = true;
+
+      openModal('modal-telegram');
+    }
+
+    function sendTelegramMessage() {
+      document.getElementById('tg-form-state').classList.add('hidden');
+      document.getElementById('tg-success-state').classList.remove('hidden');
+    }
+
+    /* ---------------- CUSTOMERS DIRECTORY ---------------- */
+    function renderCustomers() {
+      const query = (document.getElementById('customer-search').value || '').toLowerCase().trim();
+      const tbody = document.getElementById('customers-tbody');
+
+      const filtered = state.customers.filter(c =>
+        c.name.toLowerCase().includes(query) ||
+        c.contact.toLowerCase().includes(query) ||
+        c.city.toLowerCase().includes(query)
+      );
+
+      tbody.innerHTML = filtered.map(c => `
+        <tr class="hover:bg-parchment/40 transition">
+          <td class="py-3.5 px-4 font-medium text-ink">${c.name}</td>
+          <td class="py-3.5 px-4 text-earth text-xs font-mono">${c.contact}</td>
+          <td class="py-3.5 px-4 text-earth">${c.city}</td>
+          <td class="py-3.5 px-4 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-parchment border border-hairline text-ink">${c.size}</span>
+          </td>
+          <td class="py-3.5 px-4 text-center text-ink">${c.orders}</td>
+          <td class="py-3.5 px-4 text-right font-medium text-ink whitespace-nowrap">${formatToman(c.spent)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function handleAddCustomer(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.customers.unshift({
+        id: 'c-' + Date.now(),
+        name: fd.get('name').trim(),
+        contact: fd.get('contact').trim(),
+        city: fd.get('city').trim(),
+        size: fd.get('size'),
+        orders: 0,
+        spent: 0
+      });
+      e.target.reset();
+      closeModal('modal-add-customer');
+      saveState();
+    }
+
+    /* ---------------- INVOICE / PRE-INVOICE GENERATOR (MULTI-ITEM) -------- */
+    function setInvoiceType(type) {
+      invoiceType = type;
+      const btnInv = document.getElementById('btn-type-invoice');
+      const btnPre = document.getElementById('btn-type-preinvoice');
+
+      if (type === 'INVOICE') {
+        btnInv.className = 'py-1.5 rounded-full text-xs font-medium tracking-wider uppercase transition bg-sage text-ivory';
+        btnPre.className = 'py-1.5 rounded-full text-xs font-medium tracking-wider uppercase transition text-earth hover:text-ink';
+      } else {
+        btnPre.className = 'py-1.5 rounded-full text-xs font-medium tracking-wider uppercase transition bg-ochre text-ivory';
+        btnInv.className = 'py-1.5 rounded-full text-xs font-medium tracking-wider uppercase transition text-earth hover:text-ink';
+      }
+
+      document.getElementById('inv-doc-badge').textContent = type;
+    }
+
+    function populateInvoiceSelectors() {
+      const custList = document.getElementById('inv-customer-list');
+      custList.innerHTML = state.customers.map(c => `<option value="${c.name}">`).join('');
+    }
+
+    function addInvoiceRow(preset) {
+      const defaultItem = state.inventory[0];
+      invoiceItems.push({
+        id: 'inv-row-' + Date.now() + Math.random().toString(16).slice(2, 6),
+        label: preset ? preset.label : (defaultItem ? `${defaultItem.name} — Size M (${defaultItem.fabric})` : ''),
+        price: preset ? Number(preset.price) : (defaultItem ? Number(defaultItem.price) : 0)
+      });
+      renderInvoiceRows();
+      syncInvoicePreview();
+    }
+
+    function removeInvoiceRow(rowId) {
+      if (invoiceItems.length <= 1) return;
+      invoiceItems = invoiceItems.filter(r => r.id !== rowId);
+      renderInvoiceRows();
+      syncInvoicePreview();
+    }
+
+    function onInvoiceRowPresetSelect(rowId, itemId) {
+      const item = state.inventory.find(i => i.id === itemId);
+      const row = invoiceItems.find(r => r.id === rowId);
+      if (!item || !row) return;
+      row.label = `${item.name} — ${item.fabric}`;
+      row.price = Number(item.price);
+      renderInvoiceRows();
+      syncInvoicePreview();
+    }
+
+    function updateInvoiceRowField(rowId, field, value) {
+      const row = invoiceItems.find(r => r.id === rowId);
+      if (!row) return;
+      row[field] = field === 'price' ? Math.max(0, Number(value || 0)) : value;
+      syncInvoicePreview();
+    }
+
+    function renderInvoiceRows() {
+      const container = document.getElementById('inv-rows-container');
+      const optionsHtml = `<option value="">— Select Garment —</option>` +
+        state.inventory.map(i => `<option value="${i.id}">${i.name} (${i.fabric})</option>`).join('');
+
+      container.innerHTML = invoiceItems.map((row, idx) => `
+        <div class="p-3 rounded-lg bg-parchment/60 border border-hairline space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <select onchange="onInvoiceRowPresetSelect('${row.id}', this.value)" class="w-full px-2.5 py-1.5 rounded-md bg-ivory border border-hairline text-xs text-ink focus:outline-none focus:border-sage">
+              ${optionsHtml}
+            </select>
+            ${invoiceItems.length > 1 ? `
+              <button type="button" onclick="removeInvoiceRow('${row.id}')" title="Remove Item" class="w-7 h-7 shrink-0 rounded-full border border-hairline bg-ivory text-earth hover:text-rose hover:border-rose flex items-center justify-center text-sm leading-none transition">
+                &times;
+              </button>
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" value="${row.label.replace(/"/g, '&quot;')}" oninput="updateInvoiceRowField('${row.id}', 'label', this.value)" placeholder="Item & Size" class="col-span-2 px-2.5 py-1.5 rounded-md bg-ivory border border-hairline text-xs text-ink focus:outline-none focus:border-sage" />
+            <input type="number" min="0" step="50000" value="${row.price}" oninput="updateInvoiceRowField('${row.id}', 'price', this.value)" placeholder="Price" class="px-2.5 py-1.5 rounded-md bg-ivory border border-hairline text-xs text-ink text-right focus:outline-none focus:border-sage" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function sendOrderToInvoice(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      document.getElementById('inv-number').textContent = '#' + order.id.replace('ORD-', 'GL-');
+      document.getElementById('inv-date').textContent = order.date;
+      document.getElementById('inv-customer-input').value = order.customer;
+      invoiceItems = [{
+        id: 'inv-row-' + Date.now(),
+        label: `${order.itemName} — Size ${order.size} (${order.fabric})`,
+        price: Number(order.price)
+      }];
+      document.getElementById('inv-discount-input').value = 0;
+      switchTab('invoice');
+    }
+
+    function syncInvoicePreview() {
+      const customer = document.getElementById('inv-customer-input').value || '—';
+      const discount = Math.max(0, Number(document.getElementById('inv-discount-input').value || 0));
+
+      const subtotal = invoiceItems.reduce((sum, r) => sum + Math.max(0, Number(r.price || 0)), 0);
+      const total = Math.max(0, subtotal - discount);
+
+      document.getElementById('preview-customer').textContent = customer;
+
+      const itemsListEl = document.getElementById('preview-items-list');
+      itemsListEl.innerHTML = invoiceItems.map(r => `
+        <div class="flex items-baseline justify-between gap-4">
+          <div class="font-serif text-xl font-medium text-ink">${r.label || '—'}</div>
+          <div class="font-medium text-ink shrink-0">${formatToman(r.price)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('preview-subtotal').textContent = formatToman(subtotal);
+      document.getElementById('preview-discount').textContent = discount > 0 ? `- ${formatToman(discount)}` : '0 Toman';
+      document.getElementById('preview-total').textContent = formatToman(total);
+    }
+
+    /* ---------------- MODAL HELPERS ---------------- */
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    /* ---------------- INITIALIZE ---------------- */
+    function renderAll() {
+      renderMetrics();
+      renderInventory();
+      renderOrders();
+      renderCustomers();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setInvoiceType('INVOICE');
+      populateInvoiceSelectors();
+
+      // Seed default invoice fields with first sample order
+      const firstOrder = state.orders[0];
+      if (firstOrder) {
+        document.getElementById('inv-customer-input').value = firstOrder.customer;
+        invoiceItems = [{
+          id: 'inv-row-init',
+          label: `${firstOrder.itemName} — Size ${firstOrder.size} (${firstOrder.fabric})`,
+          price: Number(firstOrder.price)
+        }];
+        document.getElementById('inv-discount-input').value = 0;
+      } else {
+        addInvoiceRow();
+      }
+
+      renderInvoiceRows();
+      syncInvoicePreview();
+      renderAll();
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
